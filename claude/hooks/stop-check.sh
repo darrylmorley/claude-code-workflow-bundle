@@ -16,9 +16,9 @@ check="$root/.claude/check.sh"
 # Only check when there is something to check (skips chat-only turns).
 [ -n "$(git -C "$root" status --porcelain 2>/dev/null)" ] || exit 0
 
-state_dir="${TMPDIR:-/tmp}/claude-stop-check"
-mkdir -p "$state_dir"
-counter="$state_dir/$session"
+state_dir="$HOME/.claude/state/stop-check"
+mkdir -p -m 700 "$state_dir"
+counter="$state_dir/${session//[^A-Za-z0-9_-]/_}"
 
 out=$(cd "$root" && "$check" 2>&1)
 if [ $? -eq 0 ]; then
@@ -26,7 +26,9 @@ if [ $? -eq 0 ]; then
   exit 0
 fi
 
-n=$(( $(cat "$counter" 2>/dev/null || echo 0) + 1 ))
+prev=$(cat "$counter" 2>/dev/null)
+[[ $prev =~ ^[0-9]+$ ]] || prev=0
+n=$(( prev + 1 ))
 if [ "$n" -gt 3 ]; then
   rm -f "$counter"
   jq -n '{systemMessage: "Checks still failing after 3 fix rounds. Stopping for a human to look."}'

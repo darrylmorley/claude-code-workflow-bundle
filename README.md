@@ -38,6 +38,9 @@ The installer:
   Re-running it replaces that block rather than adding a second copy
 - saves backups of everything it changes in `~/.claude/backups/workflow-install-<date>/`
 
+The hook runs each repo's `.claude/check.sh`, so only use Claude Code with it in repos you
+trust.
+
 Then restart Claude Code. Type `/` and you should see `/explore`, `/spec`, `/impl-plan` and
 `/workflow-setup`.
 
