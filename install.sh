@@ -48,9 +48,11 @@ if [ ! -f "$md" ]; then
   printf '%s\n' "$block" > "$md"
 else
   cp "$md" "$backup/CLAUDE.md"
-  if grep -qF "$start" "$md"; then
-    awk -v s="$start" -v e="$end" '$0==s{skip=1} !skip{print} $0==e{skip=0}' "$md" > "$md.tmp" && mv "$md.tmp" "$md"
-  fi
+  # Drop any old block and trailing blank lines, so re-runs don't add blank lines.
+  awk -v s="$start" -v e="$end" '
+    $0==s{skip=1}
+    !skip{ if ($0=="") blank=blank "\n"; else { printf "%s", blank; blank=""; print } }
+    $0==e{skip=0}' "$md" > "$md.tmp" && mv "$md.tmp" "$md"
   printf '\n%s\n' "$block" >> "$md"
 fi
 echo "Added the workflow rules to $md"
